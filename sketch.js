@@ -55,7 +55,7 @@ function drawArcText(txt, cx, cy, r, startAngle, endAngle, tSize) {
 }
 
 function draw() {
-  background(0, 0, 200, 100);
+  background(0, 0, 200, petalCount === 1 ? 255 : 100);
 
   // status message
   textFont(bianzhidai);
@@ -76,20 +76,18 @@ function draw() {
   circle(width / 2, height / 2, 50);
 
   // rotating petal(s)
-  push();
-    translate(width / 2, height / 2);
-    rotate(radians(360 / petalCount * (frameCount % petalCount)));
-    ellipseMode(CORNER);
-    if (state === 'over') {
-      noFill();
-    } else {
+  if (state !== 'over') {
+    push();
+      translate(width / 2, height / 2);
+      rotate(petalCount === 1 ? radians(frameCount * 36) : radians(360 / petalCount * (frameCount % petalCount)));
+      ellipseMode(CORNER);
       fill(255);
-    }
-    ellipse(20, -25, 100, 50);
-  pop();
+      ellipse(20, -25, 100, 50);
+    pop();
+  }
 
   // cursor: pointer over core when clickable
-  if (state === 'over' && dist(mouseX, mouseY, width / 2, height / 2) < 55) {
+  if (state === 'over' && dist(mouseX, mouseY, width / 2, height / 2) < 140) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -105,13 +103,15 @@ function draw() {
 function mousePressed() {
   if (state === 'over') {
     let d = dist(mouseX, mouseY, width / 2, height / 2);
-    if (d < 55) {
+    if (d < 140) {
       petalCount = 10;
       state = 'loading';
       msg = 'loading...';
       button.elt.textContent = 'pluck';
       button.value('loads me');
       button.show();
+      loop();
+      redraw();
     }
   }
 }
@@ -126,5 +126,14 @@ function pluck() {
   if (petalCount === 0) {
     state = 'over';
     button.hide();
+    loop(); // keep running so background paints over the last petal
+    return;
+  }
+
+  if (msg === 'loads me not') {
+    redraw();
+    noLoop();
+  } else {
+    loop();
   }
 }
